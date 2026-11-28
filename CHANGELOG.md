@@ -5,6 +5,8 @@ unter „Unveröffentlicht"; eine Version entsteht nur bei „release und push".
 
 ## Unveröffentlicht
 
+## 0.3.0 – 2026-11-28
+
 ### Deutsch
 
 #### Neu
