@@ -29,6 +29,34 @@
       "reauth_successful": "The new key works."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beatera",
+        "menu_options": {
+          "persons": "Who is who (persons and Beatera users)",
+          "modes": "Players of the mode buttons"
+        }
+      },
+      "persons": {
+        "title": "Who is who",
+        "description": "Choose for each person of Home Assistant the Beatera user. When that person starts music on a speaker that is not Beatera's (Sonos, Chromecast …), it counts for this user, with this user's rights. \"–\" means: for the owner of the key. Beatera offers only people who share their devices with the house in their profile; never children's accounts. The list is kept in Beatera (Profile → Home Assistant)."
+      },
+      "modes": {
+        "title": "Players of the mode buttons",
+        "description": "For each mode: the players its button starts it on, Beatera's own or any other (Sonos, Chromecast …). Empty: as set in the mode in Beatera."
+      }
+    },
+    "error": {
+      "cannot_save": "Beatera did not take the assignment. Does the key have the right Play, and do all chosen people still share their devices?"
+    },
+    "abort": {
+      "not_loaded": "Beatera is not connected at the moment.",
+      "no_persons": "Home Assistant knows no persons yet (Settings → People).",
+      "no_modes": "There are no modes yet. Create one in Beatera under Profile → Home Assistant.",
+      "cannot_connect": "Beatera cannot be reached, or it is older than this function."
+    }
+  },
   "entity": {
     "sensor": {
       "playing": {
@@ -64,7 +92,7 @@
   "services": {
     "start_mode": {
       "name": "Start mode",
-      "description": "Starts a mode set up in Beatera (Profile → Home Assistant). Without players it plays where the mode says, otherwise on the device used last.",
+      "description": "Starts a mode set up in Beatera (Profile → Home Assistant), on Beatera's own players or on any other media player (Sonos, Chromecast …). Without players it plays where the mode says, otherwise on the Beatera device used last.",
       "fields": {
         "mode": {
           "name": "Mode",
@@ -72,7 +100,11 @@
         },
         "entity_id": {
           "name": "Players",
-          "description": "Beatera players to play on."
+          "description": "Players to play on: Beatera's own or any other media player."
+        },
+        "person": {
+          "name": "Person",
+          "description": "For whom it plays on other speakers (history, statistics, rights), when the call has no user of its own, e.g. in automations. Empty: whoever made the call."
         },
         "volume": {
           "name": "Volume",

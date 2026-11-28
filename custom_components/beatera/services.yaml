@@ -8,9 +8,12 @@ start_mode:
     entity_id:
       selector:
         entity:
-          integration: beatera
           domain: media_player
           multiple: true
+    person:
+      selector:
+        entity:
+          domain: person
     volume:
       selector:
         number:

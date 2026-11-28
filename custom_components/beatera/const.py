@@ -17,3 +17,9 @@ EVENT = "beatera_event"
 
 # What Beatera can play as a whole on one of its own players.
 PLAYABLE = ("movie", "episode", "series", "concert", "video", "recording", "album", "artist", "playlist", "mix")
+
+# Options: on which players the button of a mode starts it ({mode id: [entity ids]}).
+CONF_MODE_PLAYERS = "mode_players"
+
+# How Beatera names what Home Assistant started.
+SOURCE = "home_assistant"

@@ -11,8 +11,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import BeateraConfigEntry
 from .api import BeateraError
+from .const import CONF_MODE_PLAYERS
 from .coordinator import BeateraCoordinator
 from .entity import BeateraServerEntity
+from .services import async_start_mode
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BeateraConfigEntry, add: AddConfigEntryEntitiesCallback) -> None:
@@ -43,7 +45,7 @@ class ScanButton(BeateraServerEntity, ButtonEntity):
 
 
 class ModeButton(BeateraServerEntity, ButtonEntity):
-    """Starts the mode with what is set in Beatera; the action beatera.start_mode can choose more."""
+    """Starts the mode with what is set in Beatera, on the players chosen in the options; the action beatera.start_mode can choose more."""
 
     _attr_icon = "mdi:playlist-star"
 
@@ -62,8 +64,8 @@ class ModeButton(BeateraServerEntity, ButtonEntity):
         return super().available and self._data is not None
 
     async def async_press(self) -> None:
-        try:
-            await self.coordinator.api.start_mode(self._mode)
-        except BeateraError as err:
-            raise HomeAssistantError(f"Beatera: {err}") from err
-        await self.coordinator.async_request_refresh()
+        mode = self._data
+        if mode is None:
+            raise HomeAssistantError("Beatera: this mode no longer exists")
+        players = (self.coordinator.config_entry.options.get(CONF_MODE_PLAYERS) or {}).get(str(self._mode)) or []
+        await async_start_mode(self.hass, self.coordinator, mode, list(players), self._context)

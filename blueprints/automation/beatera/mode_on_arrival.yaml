@@ -5,7 +5,11 @@ blueprint:
     ein Beatera-Modus, auf Wunsch mit gedimmtem Licht; danach geht der Schalter wieder aus.
     (When the switch is on, a Beatera mode starts as soon as a person gets home, optionally with
     dimmed lights; then the switch goes off again.) Den Modus legst du in Beatera unter
-    Profil → Home Assistant an.
+    Profil → Home Assistant an. Er läuft auf Beatera-Playern oder auf jedem anderen Lautsprecher
+    (Sonos, Chromecast …); dort zählt die Musik für die Person, die heimkommt, wenn sie in den
+    Optionen der Integration einem Beatera-Benutzer zugeordnet ist. (Plays on Beatera players or on
+    any other speaker; there the music counts for the person who gets home, if assigned in the
+    options of the integration.)
   domain: automation
   input:
     armed:
@@ -26,11 +30,11 @@ blueprint:
       selector:
         text: {}
     players:
-      name: Beatera-Player (leer = wie im Modus) · Beatera players (empty = as in the mode)
+      name: Player oder Lautsprecher (leer = wie im Modus) · Players or speakers (empty = as in the mode)
+      description: Beatera-Player oder jeder andere Media Player, z. B. der Sonos im Wohnzimmer.
       default: []
       selector:
         entity:
-          integration: beatera
           domain: media_player
           multiple: true
     lights:
@@ -74,6 +78,7 @@ actions:
     data:
       mode: !input mode_name
       entity_id: "{{ players }}"
+      person: "{{ trigger.entity_id }}"
   - action: input_boolean.turn_off
     target:
       entity_id: !input armed

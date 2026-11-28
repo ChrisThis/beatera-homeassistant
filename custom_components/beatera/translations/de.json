@@ -29,6 +29,34 @@
       "reauth_successful": "Der neue Schlüssel funktioniert."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beatera",
+        "menu_options": {
+          "persons": "Wer ist wer (Personen und Beatera-Benutzer)",
+          "modes": "Player der Modus-Knöpfe"
+        }
+      },
+      "persons": {
+        "title": "Wer ist wer",
+        "description": "Wähle zu jeder Person aus Home Assistant den Beatera-Benutzer. Startet diese Person Musik auf einem Lautsprecher, der nicht zu Beatera gehört (Sonos, Chromecast …), zählt sie für diesen Benutzer, mit dessen Rechten. „–“ heißt: für den Besitzer des Schlüssels. Beatera bietet nur Personen an, die im Profil ihre Geräte fürs Haus freigegeben haben; Kinderkonten nie. Die Liste liegt in Beatera (Profil → Home Assistant)."
+      },
+      "modes": {
+        "title": "Player der Modus-Knöpfe",
+        "description": "Je Modus: die Player, auf denen sein Knopf ihn startet, eigene von Beatera oder beliebige andere (Sonos, Chromecast …). Leer: wie im Modus in Beatera eingestellt."
+      }
+    },
+    "error": {
+      "cannot_save": "Beatera hat die Zuordnung nicht angenommen. Hat der Schlüssel das Recht Abspielen, und geben alle gewählten Personen ihre Geräte noch frei?"
+    },
+    "abort": {
+      "not_loaded": "Beatera ist gerade nicht verbunden.",
+      "no_persons": "Home Assistant kennt noch keine Personen (Einstellungen → Personen).",
+      "no_modes": "Es gibt noch keine Modi. Lege einen in Beatera unter Profil → Home Assistant an.",
+      "cannot_connect": "Beatera ist nicht erreichbar oder älter als diese Funktion."
+    }
+  },
   "entity": {
     "sensor": {
       "playing": {
@@ -64,7 +92,7 @@
   "services": {
     "start_mode": {
       "name": "Modus starten",
-      "description": "Startet einen in Beatera angelegten Modus (Profil → Home Assistant). Ohne Player spielt er dort, wo der Modus es vorsieht, sonst auf dem zuletzt benutzten Gerät.",
+      "description": "Startet einen in Beatera angelegten Modus (Profil → Home Assistant), auf eigenen Playern von Beatera oder auf jedem anderen Media Player (Sonos, Chromecast …). Ohne Player läuft er dort, wo der Modus es vorgibt, sonst auf dem zuletzt benutzten Beatera-Gerät.",
       "fields": {
         "mode": {
           "name": "Modus",
@@ -72,7 +100,11 @@
         },
         "entity_id": {
           "name": "Player",
-          "description": "Beatera-Player, auf denen er spielen soll."
+          "description": "Player, auf denen gespielt wird: eigene von Beatera oder jeder andere Media Player."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Für wen es auf fremden Lautsprechern läuft (Verlauf, Statistik, Rechte), wenn der Aufruf selbst keinen Benutzer hat, z. B. in Automationen. Leer: wer den Aufruf ausgelöst hat."
         },
         "volume": {
           "name": "Lautstärke",

@@ -25,6 +25,7 @@ from .const import CONF_HOOK_ID, CONF_HOOK_SECRET, CONF_TOKEN, CONF_WEBHOOK_ID, 
 from .coordinator import BeateraCoordinator
 from .entity import server_device
 from .services import async_setup_services
+from .speakers import hub
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """The actions exist once, for all Beatera accounts."""
     async_setup_services(hass)
+    hub(hass).listen()
     return True
 
 
@@ -64,6 +66,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: BeateraConfigEntry) -> b
 async def async_unload_entry(hass: HomeAssistant, entry: BeateraConfigEntry) -> bool:
     if CONF_WEBHOOK_ID in entry.data:
         webhook.async_unregister(hass, entry.data[CONF_WEBHOOK_ID])
+    # Modes on other speakers are no longer filled.
+    if getattr(entry, "runtime_data", None) is not None:
+        hub(hass).close(entry.runtime_data)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

@@ -52,7 +52,7 @@ async def test_modes_start_by_button_and_by_action(hass, server, entry):
     button = [s.entity_id for s in hass.states.async_all("button") if "romantik" in s.entity_id]
     assert button, [s.entity_id for s in hass.states.async_all("button")]
     await hass.services.async_call("button", "press", {ATTR_ENTITY_ID: button[0]}, blocking=True)
-    assert bodies(server, "/modes/4/start")[0] in (None, {})
+    assert bodies(server, "/modes/4/start")[0] == {"by": "Home Assistant"}
 
     response = await hass.services.async_call(
         DOMAIN, "start_mode", {"mode": "romantik", ATTR_ENTITY_ID: [PLAYER_ENTITY, OTHER_ENTITY], "volume": 40, "when_playing": "append"}, blocking=True, return_response=True,

@@ -109,8 +109,25 @@ class BeateraApi:
         """The data of a page of the web interface."""
         return (await self.request("GET", path, params=params))["data"]
 
-    async def prepare(self, kind: str, item: int) -> dict[str, Any]:
-        return await self.request("POST", "/playback/prepare", json={"type": kind, "id": item})
+    async def prepare(self, kind: str, item: int, person: str | None = None) -> dict[str, Any]:
+        """Where a song is fetched from; with a person, as the Beatera user assigned to it."""
+        return await self.request("POST", "/playback/prepare", json={"type": kind, "id": item, **({"person": person} if person else {})})
+
+    async def mode_queue(self, mode: int, count: int, after: list[int], **options: Any) -> dict[str, Any]:
+        """The next songs of a mode for a player that is not Beatera's, with addresses it fetches itself."""
+        body = {"count": count, "after": after, **{key: value for key, value in options.items() if value is not None}}
+        return await self.request("POST", f"/modes/{mode}/queue", json=body)
+
+    async def report(self, body: dict[str, Any]) -> None:
+        """Tells what was played, so that it shows in history and statistics."""
+        await self.request("POST", "/playback/report", json={key: value for key, value in body.items() if value is not None})
+
+    async def persons(self) -> dict[str, Any]:
+        """Which person of this Home Assistant is which Beatera user, and who can be chosen."""
+        return await self.request("GET", "/house/persons")
+
+    async def save_persons(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
+        return await self.request("PUT", "/house/persons", json={"persons": rows})
 
     async def start_scan(self) -> None:
         await self.request("POST", "/admin/scanner/scan")

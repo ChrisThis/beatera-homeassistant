@@ -5,6 +5,51 @@ unter „Unveröffentlicht"; eine Version entsteht nur bei „release und push".
 
 ## Unveröffentlicht
 
+### Deutsch
+
+#### Neu
+
+- Modi auf fremden Lautsprechern: „Modus starten" und die Knöpfe der Modi nehmen jeden Media
+  Player (Sonos, Chromecast …). Lautstärke und Einblenden werden gesetzt, die Titel laufen
+  nacheinander, die Liste wird nachgefüllt, bis der Lautsprecher gestoppt wird oder etwas anderes
+  spielt. Die Player der Knöpfe stellt man in den Optionen der Integration ein.
+- Wer ist wer: In den Optionen lassen sich Personen aus Home Assistant Beatera-Benutzern zuordnen.
+  Was eine Person auf einem fremden Lautsprecher startet, zählt für diesen Benutzer, mit dessen
+  Rechten. Automationen nennen die Person im neuen Feld „Person" von „Modus starten".
+- Musik auf fremden Lautsprechern erscheint in Beatera in Verlauf und Statistik, mit dem Namen des
+  Lautsprechers.
+- Vorlage „Modus beim Heimkommen": auch für fremde Lautsprecher; die Musik zählt für die Person,
+  die heimkommt.
+
+#### Behoben
+
+- Umgewandelte Titel werden dem Lautsprecher mit dem richtigen Format angekündigt (AAC bzw. FLAC
+  statt MP3).
+
+Braucht Beatera in der Version nach 0.29.
+
+### English
+
+#### New
+
+- Modes on other speakers: "Start mode" and the mode buttons take any media player (Sonos,
+  Chromecast …). Volume and fade-in are set, the songs play one after the other, and the list is
+  kept filled until the speaker is stopped or plays something else. The players of the buttons are
+  set in the options of the integration.
+- Who is who: in the options, persons of Home Assistant can be assigned to Beatera users. What a
+  person starts on another speaker counts for that user, with that user's rights. Automations name
+  the person in the new field "Person" of "Start mode".
+- Music on other speakers shows up in Beatera's history and statistics, with the name of the
+  speaker.
+- Blueprint "Mode on arrival": also for other speakers; the music counts for the person who gets
+  home.
+
+#### Fixed
+
+- Converted songs are announced to the speaker with the right format (AAC or FLAC instead of MP3).
+
+Needs Beatera in the version after 0.29.
+
 ## 0.2.2 – 2026-11-27
 
 ### Deutsch
