@@ -1,4 +1,4 @@
-"""Every Beatera player that is online (app, browser, television) as a media player."""
+"""Every visible Beatera player (app, television, a browser that wants it) as a media player."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -45,6 +46,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: BeateraConfigEntry, add:
     coordinator = entry.runtime_data
     known: set[str] = set()
 
+    prefix = f"{entry.entry_id}-"
+
     @callback
     def appear() -> None:
         """Players come and go with the apps and browsers that are open."""
@@ -52,6 +55,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: BeateraConfigEntry, add:
         known.update(new)
         if new:
             add(BeateraPlayer(coordinator, player) for player in new)
+        forget()
+
+    @callback
+    def forget() -> None:
+        """Players that were hidden or are gone for good: their entity and device go too."""
+        kept = coordinator.data.kept
+        if kept is None:
+            return
+        entities = er.async_get(hass)
+        devices = dr.async_get(hass)
+        for entity in er.async_entries_for_config_entry(entities, entry.entry_id):
+            if entity.domain != "media_player" or not (entity.unique_id or "").startswith(prefix):
+                continue
+            player = entity.unique_id.removeprefix(prefix)
+            if player in kept or player in coordinator.data.players:
+                continue
+            entities.async_remove(entity.entity_id)
+            known.discard(player)
+            device = devices.async_get_device(identifiers={(DOMAIN, player)})
+            if device is not None:
+                devices.async_remove_device(device.id)
 
     appear()
     entry.async_on_unload(coordinator.async_add_listener(appear))

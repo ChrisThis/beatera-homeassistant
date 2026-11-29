@@ -65,8 +65,11 @@ class BeateraApi:
     async def status(self) -> dict[str, Any]:
         return await self.request("GET", "/status")
 
-    async def players(self) -> list[dict[str, Any]]:
-        return (await self.request("GET", "/players"))["players"]
+    async def players(self) -> tuple[list[dict[str, Any]], set[str] | None]:
+        """The visible players that are online, and all visible ones the server remembers (None: older server)."""
+        answer = await self.request("GET", "/players")
+        kept = answer.get("kept")
+        return answer["players"], set(kept) if isinstance(kept, list) else None
 
     async def command(self, player: str, kind: str, payload: dict[str, Any] | None = None) -> None:
         await self.request("POST", f"/playback/sessions/{player}/command", json={"type": kind, "payload": payload})

@@ -6,10 +6,11 @@ from homeassistant import config_entries
 from homeassistant.components.media_player import ATTR_MEDIA_ANNOUNCE, ATTR_MEDIA_CONTENT_ID, ATTR_MEDIA_CONTENT_TYPE, DOMAIN as MP
 from homeassistant.const import ATTR_ENTITY_ID, CONF_URL
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from custom_components.beatera.const import CONF_TOKEN, DOMAIN
 
-from .conftest import API, ME, OTHER, PLAYER, URL
+from .conftest import API, ME, MODE, OTHER, PLAYER, STATUS, URL
 from .test_init import PLAYER_ENTITY, setup
 
 OTHER_ENTITY = "media_player.anna_safari_ios"
@@ -81,3 +82,32 @@ async def test_pause_everything_and_announce(hass, server, entry):
     sent = bodies(server, "/command")[-1]
     assert sent["type"] == "announce"
     assert sent["payload"]["url"] == signed
+
+
+async def test_hidden_and_gone_players_lose_their_entity(hass, server, entry):
+    await setup(hass, entry)
+    assert hass.states.get(OTHER_ENTITY) is not None
+    entities = er.async_get(hass)
+    assert entities.async_get(OTHER_ENTITY) is not None
+
+    # Anna's tablet was switched to hidden: the server no longer lists or keeps it.
+    server.clear_requests()
+    server.get(f"{API}/me", json=ME)
+    server.get(f"{API}/status", json=STATUS)
+    server.get(f"{API}/players", json={"players": [PLAYER], "kept": [PLAYER["id"]]})
+    server.get(f"{API}/modes", json={"modes": [MODE]})
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert entities.async_get(OTHER_ENTITY) is None
+    assert dr.async_get(hass).async_get_device(identifiers={(DOMAIN, OTHER["id"])}) is None
+    assert entities.async_get(PLAYER_ENTITY) is not None
+
+    # Offline but still visible: it stays (unavailable).
+    server.clear_requests()
+    server.get(f"{API}/me", json=ME)
+    server.get(f"{API}/status", json=STATUS)
+    server.get(f"{API}/players", json={"players": [], "kept": [PLAYER["id"]]})
+    server.get(f"{API}/modes", json={"modes": [MODE]})
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert entities.async_get(PLAYER_ENTITY) is not None

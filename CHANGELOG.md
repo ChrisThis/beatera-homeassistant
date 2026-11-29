@@ -5,6 +5,26 @@ unter „Unveröffentlicht"; eine Version entsteht nur bei „release und push".
 
 ## Unveröffentlicht
 
+### Deutsch
+
+#### Neu
+
+- Nur noch sichtbare Beatera-Geräte erscheinen als Media Player: Apps sind es von sich aus, Browser
+  nur, wenn man es dort einschaltet. Geräte, die unsichtbar geschaltet werden oder nicht mehr
+  existieren (etwa alte Browser-Tabs), verschwinden samt Entität von selbst. Ein Gerät, das nur
+  gerade aus ist, bleibt. Braucht Beatera 0.31.0.
+- Nicht mehr vorhandene Beatera-Geräte lassen sich in Home Assistant von Hand löschen.
+
+### English
+
+#### New
+
+- Only visible Beatera devices still appear as media players: apps are by themselves, browsers only
+  when switched on there. Devices that are switched to hidden or no longer exist (old browser tabs,
+  say) disappear together with their entity by themselves. A device that is merely off stays.
+  Needs Beatera 0.31.0.
+- Beatera devices that no longer exist can be deleted by hand in Home Assistant.
+
 ## 0.3.0 – 2026-11-28
 
 ### Deutsch

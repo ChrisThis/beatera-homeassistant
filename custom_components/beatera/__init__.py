@@ -72,6 +72,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: BeateraConfigEntry) -> 
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
+async def async_remove_config_entry_device(hass: HomeAssistant, entry: BeateraConfigEntry, device: dr.DeviceEntry) -> bool:
+    """A player that is no longer there may be deleted by hand; the server itself and players online stay."""
+    data = entry.runtime_data.data if getattr(entry, "runtime_data", None) is not None else None
+    players = data.players if data else {}
+    return not any(domain == DOMAIN and (key == entry.entry_id or key in players) for domain, key in device.identifiers)
+
+
 async def async_remove_entry(hass: HomeAssistant, entry: BeateraConfigEntry) -> None:
     """Beatera no longer needs to call this Home Assistant."""
     if CONF_HOOK_ID not in entry.data:

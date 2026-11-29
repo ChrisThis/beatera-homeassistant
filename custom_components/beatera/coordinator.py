@@ -24,6 +24,8 @@ class BeateraData:
     status: dict[str, Any] = field(default_factory=dict)
     players: dict[str, dict[str, Any]] = field(default_factory=dict)
     modes: dict[int, dict[str, Any]] = field(default_factory=dict)
+    # Visible players known to the server, online or not; entities of all others go.
+    kept: set[str] | None = None
 
 
 class BeateraCoordinator(DataUpdateCoordinator[BeateraData]):
@@ -43,7 +45,7 @@ class BeateraCoordinator(DataUpdateCoordinator[BeateraData]):
     async def _async_update_data(self) -> BeateraData:
         try:
             status = await self.api.status()
-            players = await self.api.players()
+            players, kept = await self.api.players()
         except BeateraAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except BeateraError as err:
@@ -53,7 +55,7 @@ class BeateraCoordinator(DataUpdateCoordinator[BeateraData]):
         except BeateraError:
             # Older servers know no modes.
             modes = []
-        return BeateraData(status=status, players={player["id"]: player for player in players}, modes={mode["id"]: mode for mode in modes})
+        return BeateraData(status=status, players={player["id"]: player for player in players}, modes={mode["id"]: mode for mode in modes}, kept=kept)
 
     def mode(self, name_or_id: str | int) -> dict[str, Any] | None:
         """A mode by its number or its name, ignoring case."""
